@@ -1,10 +1,24 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <!-- 首页（唯一有效入口） -->
-    <url>
-        <loc>https://www.xjmep.cn/</loc>
-        <lastmod>2026-10-29</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>1.0</priority>
-    </url>
+  <url>
+    <loc>https://www.xjmep.cn/</loc>
+  </url>
+  <url>
+    <loc>https://www.xjmep.cn/agreement.html</loc>
+  </url>
+  <url>
+    <loc>https://www.xjmep.cn/explain.html</loc>
+  </url>
+  <url>
+    <loc>https://www.xjmep.cn/message.html</loc>
+  </url>
+  <url>
+    <loc>https://www.xjmep.cn/about.html</loc>
+  </url>
+  <url>
+    <loc>https://www.xjmep.cn/xjmepupdate.html</loc>
+  </url>
+  <url>
+    <loc>https://www.xjmep.cn/esg.html</loc>
+  </url>
 </urlset>
