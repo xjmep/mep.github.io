@@ -150,6 +150,33 @@
 
     .section-head .hint-line span { display: inline-block; }
 
+    /* ===== 新增：无法一行显示时，强制单行并自动压缩字间距 ===== */
+    .section-head .hint-line .nowrap-fit {
+      display: inline-block;
+      white-space: nowrap;
+      letter-spacing: normal;          /* 默认正常字距 */
+    }
+
+    /* 当一行放不下（宽度超过父容器）时，触发负字间距压缩 */
+    @media (max-width: 640px) {
+      .section-head .hint-line .nowrap-fit {
+        letter-spacing: -0.04em;       /* 压缩字间距，保持一行 */
+      }
+    }
+
+    @media (max-width: 420px) {
+      .section-head .hint-line .nowrap-fit {
+        letter-spacing: -0.08em;       /* 更窄屏幕进一步压缩 */
+      }
+    }
+
+    @media (max-width: 360px) {
+      .section-head .hint-line .nowrap-fit {
+        letter-spacing: -0.12em;       /* 极小屏幕更强压缩 */
+      }
+    }
+    /* ===== 新增结束 ===== */
+
     .contact-grid {
       max-width: 820px;
       margin: 0 auto;
@@ -314,7 +341,7 @@
           <span>如果不方便打电话，就写几句</span>
         </p>
         <p class="hint-line">
-          <span>请留下您的需求，我们将尽快与您联系</span>
+          <span class="nowrap-fit">请留下您的需求，我们将尽快与您联系</span>
         </p>
         <p class="hint-line">
           <span>您填写的内容不会公开显示</span>
