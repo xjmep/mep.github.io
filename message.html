@@ -129,7 +129,8 @@
       text-align: center;
     }
 
-    .section-head p {
+    /* 三行提示文字统一使用同一套样式：字体、字号、颜色、行高、间距完全一致 */
+    .section-head .hint-line {
       margin: 0;
       color: #000;
       font-size: 20px;
@@ -143,7 +144,11 @@
       row-gap: 0;
     }
 
-    .section-head p span { display: inline-block; }
+    .section-head .hint-line + .hint-line {
+      margin-top: 8px;
+    }
+
+    .section-head .hint-line span { display: inline-block; }
 
     .contact-grid {
       max-width: 820px;
@@ -305,9 +310,14 @@
   <div class="page-body">
     <section class="container">
       <div class="section-head reveal">
-        <p>
-          <span>请留下您的需求</span>
-          <span>我们将尽快与您联系</span>
+        <p class="hint-line">
+          <span>如果不方便打电话，就写几句</span>
+        </p>
+        <p class="hint-line">
+          <span>请留下您的需求，我们将尽快与您联系</span>
+        </p>
+        <p class="hint-line">
+          <span>您填写的内容不会公开显示</span>
         </p>
       </div>
 
