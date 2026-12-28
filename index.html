@@ -575,6 +575,121 @@
       letter-spacing:-0.02em;
     }
   }
+
+  /* ==========================================================================
+     服务清单悬浮窗（最终版：内部仅文字）
+     —— 位置由 JS 根据当前视口与内容自动避让（底部居中 / 底部左右 / 右侧居中 /
+        左侧居中 / 顶部居中），避免与首屏文字、按钮等重叠；
+     —— 首屏优先底部居中，滚动后优先右侧居中；
+     —— 整体为胶囊圆角（与“微信咨询”按钮一致）；
+     —— 内部只有文字“点击此处查看服务清单”，无任何图标、符号或按钮元素；
+     —— 保留轻微浮动、背景流光、高光扫过等动态效果；
+     —— 点击在新标签页打开同目录下的 list.html。
+     ========================================================================== */
+  .svc-fab{
+    position:fixed;
+    z-index:90;
+    left:0;top:0;
+    display:block;
+    padding:0;
+    background:transparent;
+    border:none;
+    text-decoration:none;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    opacity:0;
+    visibility:hidden;
+    transition:
+      left .42s cubic-bezier(.22,.61,.36,1),
+      top .42s cubic-bezier(.22,.61,.36,1),
+      opacity .35s ease,
+      visibility .35s ease;
+    will-change:left,top;
+  }
+  .svc-fab.ready{
+    opacity:1;
+    visibility:visible;
+  }
+
+  .svc-fab .fab-inner{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 18px;
+    background:linear-gradient(120deg,#3f3f3f 0%,#2b2b2b 45%,#3a3a3a 70%,#2e2e2e 100%);
+    background-size:220% 220%;
+    color:var(--bg);
+    font-family:var(--font-sans);
+    /* 与“微信咨询”按钮 .cta 字号保持一致 */
+    font-size:clamp(.95rem,3.7vw,1.15rem);
+    font-weight:var(--fw-body);
+    letter-spacing:.06em;
+    line-height:1.2;
+    white-space:nowrap;
+    /* 胶囊圆角，与“微信咨询”按钮一致 */
+    border-radius:999px;
+    box-shadow:0 8px 24px rgba(0,0,0,.24);
+    overflow:hidden;
+    animation:fabFloat 3.6s ease-in-out infinite, fabBgShift 7s ease-in-out infinite;
+  }
+
+  /* 内层轻微上下浮动 */
+  @keyframes fabFloat{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-3px);}
+  }
+  /* 背景流光渐变缓慢流动 */
+  @keyframes fabBgShift{
+    0%,100%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+  }
+
+  /* 高光扫过（纯背景光影，不占布局、不产生任何元素） */
+  .svc-fab .fab-inner::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-60%;
+    width:38%;
+    height:100%;
+    background:linear-gradient(110deg,transparent,rgba(255,255,255,.2),transparent);
+    transform:skewX(-20deg);
+    animation:fabShimmer 3.6s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes fabShimmer{
+    0%{left:-60%;}
+    55%{left:130%;}
+    100%{left:130%;}
+  }
+
+  .svc-fab:hover .fab-inner,
+  .svc-fab:focus-visible .fab-inner{
+    box-shadow:0 12px 32px rgba(0,0,0,.32);
+    color:#ffd27a;
+  }
+  .svc-fab:focus-visible{
+    outline:2px solid var(--bg);
+    outline-offset:3px;
+    border-radius:999px;
+  }
+
+  /* 窄屏下只收紧内边距与字距，字号始终跟随上面的 clamp()，与 .cta 保持一致 */
+  @media (max-width:480px){
+    .svc-fab .fab-inner{
+      padding:9px 14px;
+      letter-spacing:.03em;
+    }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .svc-fab .fab-inner,
+    .svc-fab .fab-inner::after{
+      animation:none;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -739,7 +854,7 @@
     <small>Designed by <a class="footer-plain" href="https://www.xjmep.design" target="_blank" rel="noopener noreferrer">xjmep.design</a></small>
     <small>Email：<a class="footer-plain" href="mailto:dxj@xjmep.com">dxj@xjmep.com</a></small>
     <small>Copyright © 2026 电小匠</small>
-    </small>
+    <small><a class="footer-plain" href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">蜀ICP备2026078035号-1</a></small>
   </div>
 </footer>
 
@@ -995,6 +1110,195 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
   }
   setTimeout(fitFooterLinks, 400);
   setTimeout(fitFooterLinks, 1200);
+
+})();
+</script>
+
+<!-- ================= 服务清单悬浮窗（最终版：内部仅文字） ================= -->
+<a class="svc-fab" id="svcFab" href="list.html" target="_blank" rel="noopener noreferrer" aria-label="点击此处查看服务清单">
+  <span class="fab-inner">
+    <span>点击此处查看服务清单</span>
+  </span>
+</a>
+
+<script>
+/* ==========================================================================
+   服务清单悬浮窗：自动避让 + 位置切换
+   —— 首屏优先底部居中；滚动后优先右侧居中；
+   —— 每次计算时，枚举候选位置（底部居中 / 底部右 / 底部左 / 右侧居中 /
+      左侧居中 / 顶部居中），检测与当前视口内关键内容（首屏文字、按钮、
+      标题、二维码、图标栏、页脚链接等）的重叠面积；
+   —— 选择重叠面积为 0 的首选位置；若全部重叠，则选择重叠面积最小的位置；
+   —— 位置切换使用 left/top 过渡，平滑移动；内层浮动、流光、高光扫过
+      等动态效果由 CSS 完成。
+   ========================================================================== */
+(function(){
+  var fab = document.getElementById('svcFab');
+  if (!fab) return;
+  var inner = fab.querySelector('.fab-inner');
+
+  /* 需要避让的关键内容：首屏文字、按钮、各栏目标题、二维码、图标栏、页脚链接 */
+  var obstaclesSel = [
+    '.hero-topline',
+    '.hero-logo',
+    '.hero h1',
+    '.hero .sub',
+    '.sub-line',
+    '.cta',
+    '.sec-title',
+    '.icon-strip .ib',
+    '.footer-links a',
+    '.note-qr',
+    '.footer-info small',
+    '#wechat-contact .sec-title',
+    '#phone-contact .sec-title'
+  ].join(',');
+
+  var firstRun = true;
+  var timer = null;
+
+  function viewport(){
+    return {
+      w: window.innerWidth || document.documentElement.clientWidth,
+      h: window.innerHeight || document.documentElement.clientHeight
+    };
+  }
+
+  function fabSize(){
+    var r = fab.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1){
+      r = inner.getBoundingClientRect();
+    }
+    return { w: Math.max(r.width, 80), h: Math.max(r.height, 30) };
+  }
+
+  /* 各候选位置矩形（视口坐标，左上角 + 右下角） */
+  function candidateRects(vw, vh, w, h, e){
+    return {
+      'pos-bottom-center': { left:(vw - w) / 2, top:vh - e - h, right:(vw + w) / 2, bottom:vh - e },
+      'pos-bottom-right' : { left:vw - e - w,   top:vh - e - h, right:vw - e,       bottom:vh - e },
+      'pos-bottom-left'  : { left:e,            top:vh - e - h, right:e + w,        bottom:vh - e },
+      'pos-right-center' : { left:vw - e - w,   top:(vh - h) / 2, right:vw - e,     bottom:(vh + h) / 2 },
+      'pos-left-center'  : { left:e,            top:(vh - h) / 2, right:e + w,      bottom:(vh + h) / 2 },
+      'pos-top-center'   : { left:(vw - w) / 2, top:e,            right:(vw + w) / 2, bottom:e + h }
+    };
+  }
+
+  /* 当前视口内的关键障碍元素矩形 */
+  function obstacles(){
+    var nodes = document.querySelectorAll(obstaclesSel);
+    var arr = [];
+    var vh = window.innerHeight;
+    for (var i = 0; i < nodes.length; i++){
+      var n = nodes[i];
+      if (n === fab || fab.contains(n)) continue;
+      var r = n.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.bottom <= 0 || r.top >= vh) continue;   /* 视口外的不算 */
+      arr.push(r);
+    }
+    return arr;
+  }
+
+  function overlap(a, b){
+    var x1 = Math.max(a.left, b.left);
+    var x2 = Math.min(a.right, b.right);
+    var y1 = Math.max(a.top, b.top);
+    var y2 = Math.min(a.bottom, b.bottom);
+    if (x2 <= x1 || y2 <= y1) return 0;
+    return (x2 - x1) * (y2 - y1);
+  }
+
+  /* 选择位置：返回 { key, rect } */
+  function pick(scrolled){
+    var vp = viewport();
+    var size = fabSize();
+    var e = vp.w <= 480 ? 16 : 24;
+    var rects = candidateRects(vp.w, vp.h, size.w, size.h, e);
+    var obs = obstacles();
+
+    var order = scrolled
+      ? ['pos-right-center','pos-left-center','pos-bottom-right','pos-bottom-left','pos-bottom-center','pos-top-center']
+      : ['pos-bottom-center','pos-bottom-right','pos-bottom-left','pos-right-center','pos-left-center','pos-top-center'];
+
+    var bestKey = order[0];
+    var bestRect = rects[order[0]];
+    var bestScore = Infinity;
+
+    for (var i = 0; i < order.length; i++){
+      var key = order[i];
+      var rect = rects[key];
+      var score = 0;
+      for (var j = 0; j < obs.length; j++){
+        score += overlap(rect, obs[j]);
+      }
+      if (score === 0){
+        return { key: key, rect: rect, score: 0 };
+      }
+      if (score < bestScore){
+        bestScore = score;
+        bestKey = key;
+        bestRect = rect;
+      }
+    }
+    return { key: bestKey, rect: bestRect, score: bestScore };
+  }
+
+  function place(res){
+    if (firstRun){
+      /* 首次定位不做过渡，避免从 (0,0) 滑入的错觉 */
+      fab.style.transition = 'none';
+    }
+    fab.style.left = Math.round(res.rect.left) + 'px';
+    fab.style.top  = Math.round(res.rect.top)  + 'px';
+    fab.dataset.pos = res.key;
+
+    if (firstRun){
+      void fab.offsetWidth;       /* 强制重排 */
+      fab.style.transition = '';  /* 恢复 CSS 过渡 */
+    }
+  }
+
+  function update(){
+    var scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    var vh = window.innerHeight;
+    var scrolled = scrollTop > Math.max(120, vh * 0.6);
+
+    var res = pick(scrolled);
+    place(res);
+
+    if (firstRun){
+      firstRun = false;
+      requestAnimationFrame(function(){
+        fab.classList.add('ready');
+      });
+    }
+  }
+
+  function schedule(){
+    clearTimeout(timer);
+    timer = setTimeout(update, 140);
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', function(){
+    setTimeout(update, 260);
+  });
+  window.addEventListener('load', function(){
+    setTimeout(update, 60);
+  });
+
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){
+      setTimeout(update, 60);
+    }).catch(function(){});
+  }
+
+  /* 多次校正：布局稳定、字体加载、图片加载后 */
+  setTimeout(update, 60);
+  setTimeout(update, 420);
+  setTimeout(update, 1100);
 
 })();
 </script>
