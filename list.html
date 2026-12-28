@@ -196,6 +196,20 @@
     color: var(--ink);
   }
 
+  .page-foot p + p {
+    margin-top: .2rem;
+  }
+
+  /* 仅域名链接：无下划线、悬停不变色 */
+  .page-foot a,
+  .page-foot a:visited,
+  .page-foot a:hover,
+  .page-foot a:active,
+  .page-foot a:focus {
+    color: inherit;
+    text-decoration: none;
+  }
+
   /* ================= 响应式：窄屏时阶段区块改为单列 ================= */
   @media (max-width: 560px) {
     .stage {
@@ -256,10 +270,10 @@
         <div><h3>施工图设计或优化</h3></div>
       </div>
       <div class="service-item">
-        <div><h3>施工图精细化审核</h3></div>
+        <div><h3>施工图精细化设计</h3></div>
       </div>
       <div class="service-item">
-        <div><h3>专项成本优化</h3></div>
+        <div><h3>专项设计或优化</h3></div>
       </div>
       <div class="service-item">
         <div><h3>一次机电图纸绘制</h3></div>
@@ -280,13 +294,13 @@
         <div><h3>招标技术文件编制</h3></div>
       </div>
       <div class="service-item">
-        <div><h3>技术清单审核</h3></div>
+        <div><h3>招标技术清单审核</h3></div>
+      </div>
+      <div class="service-item">
+        <div><h3>机电专业技术评标</h3></div>
       </div>
       <div class="service-item">
         <div><h3>机电专业技术清标</h3></div>
-      </div>
-      <div class="service-item">
-        <div><h3>机电系统评标</h3></div>
       </div>
     </div>
   </section>
@@ -300,9 +314,7 @@
       <div class="service-item">
         <div><h3>施工单位深化图</h3></div>
       </div>
-      <div class="service-item">
-        <div><h3>改造项目评估</h3></div>
-      </div>
+
       <div class="service-item">
         <div><h3>代开会议</h3></div>
       </div>
@@ -313,6 +325,9 @@
         <div><h3>竣工图绘制</h3></div>
       </div>
       <div class="service-item">
+        <div><h3>改造项目评估</h3></div>
+      </div> 
+      <div class="service-item">
         <div><h3>长期机电顾问</h3></div>
       </div>
     </div>
@@ -322,6 +337,7 @@
 
 <footer class="page-foot">
   <p>如果您有以上需求，可直接联系我们</p>
+  <p>点击 <a href="https://www.xjmep.com" target="_blank" rel="noopener noreferrer">www.xjmep.com</a> 获取联系方式</p>
 </footer>
 
 </body>
