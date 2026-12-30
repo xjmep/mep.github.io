@@ -577,26 +577,27 @@
   }
 
   /* ==========================================================================
-     服务清单悬浮窗（最终版：内部仅文字）
-     —— 位置由 JS 根据当前视口与内容自动避让（底部居中 / 底部左右 / 右侧居中 /
-        左侧居中 / 顶部居中），避免与首屏文字、按钮等重叠；
+     服务清单 / 技术支持 悬浮窗组
+     —— 首屏（未滚动）两个悬浮窗左右并排；
+     —— 向下滚动后自动改为上下布置（竖向堆叠）；
+     —— 整体位置由 JS 根据当前视口与内容自动避让（底部居中 / 底部左右 /
+        右侧居中 / 左侧居中 / 顶部居中），避免与首屏文字、按钮等重叠；
      —— 首屏优先底部居中，滚动后优先右侧居中；
-     —— 整体为胶囊圆角（与“微信咨询”按钮一致）；
-     —— 内部只有文字“点击此处查看服务清单”，无任何图标、符号或按钮元素；
+     —— 每个悬浮窗为胶囊圆角（与“微信咨询”按钮一致）；
+     —— 内部只有文字，无任何图标、符号或按钮元素；
      —— 保留轻微浮动、背景流光、高光扫过等动态效果；
-     —— 点击在新标签页打开同目录下的 list.html。
+     —— 分别在新标签页打开 list.html 与 https://support.xjmep.net。
      ========================================================================== */
-  .svc-fab{
+  .fab-group{
     position:fixed;
     z-index:90;
     left:0;top:0;
-    display:block;
-    padding:0;
-    background:transparent;
-    border:none;
-    text-decoration:none;
-    cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
     opacity:0;
     visibility:hidden;
     transition:
@@ -606,9 +607,25 @@
       visibility .35s ease;
     will-change:left,top;
   }
-  .svc-fab.ready{
+  .fab-group.ready{
     opacity:1;
     visibility:visible;
+  }
+  /* 滚动后：两个悬浮窗上下布置 */
+  .fab-group.is-col{
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .svc-fab{
+    display:block;
+    flex:0 0 auto;
+    padding:0;
+    background:transparent;
+    border:none;
+    text-decoration:none;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
   }
 
   .svc-fab .fab-inner{
@@ -621,8 +638,8 @@
     background-size:220% 220%;
     color:var(--bg);
     font-family:var(--font-sans);
-    /* 与“微信咨询”按钮 .cta 字号保持一致 */
-    font-size:clamp(.95rem,3.7vw,1.15rem);
+    /* 与“微信咨询”按钮 .cta 字号保持一致；并排时窄屏由 --fab-fs 收紧，保证一行放下 */
+    font-size:var(--fab-fs,clamp(.95rem,3.7vw,1.15rem));
     font-weight:var(--fw-body);
     letter-spacing:.06em;
     line-height:1.2;
@@ -675,11 +692,34 @@
     border-radius:999px;
   }
 
-  /* 窄屏下只收紧内边距与字距，字号始终跟随上面的 clamp()，与 .cta 保持一致 */
+  /* ==========================================================================
+     并排（首屏）时的窄屏自适应：
+     两个悬浮窗左右排布，必须一行放得下，因此只在此状态下收紧字号；
+     上下布置（滚动后）仍使用与“微信咨询”按钮一致的原字号。
+     ========================================================================== */
+  @media (max-width:520px){
+    .fab-group:not(.is-col){
+      --fab-fs:clamp(.75rem,3.9vw,1.15rem);
+    }
+  }
+
+  /* 窄屏下只收紧内边距与字距 */
   @media (max-width:480px){
+    .fab-group{gap:10px;}
+    .fab-group.is-col{gap:10px;}
     .svc-fab .fab-inner{
       padding:9px 14px;
       letter-spacing:.03em;
+    }
+  }
+  @media (max-width:400px){
+    .fab-group{gap:8px;}
+  }
+  @media (max-width:340px){
+    .fab-group{gap:6px;}
+    .svc-fab .fab-inner{
+      padding:8px 11px;
+      letter-spacing:.01em;
     }
   }
 
@@ -854,7 +894,6 @@
     <small>Designed by <a class="footer-plain" href="https://www.xjmep.design" target="_blank" rel="noopener noreferrer">xjmep.design</a></small>
     <small>Email：<a class="footer-plain" href="mailto:dxj@xjmep.com">dxj@xjmep.com</a></small>
     <small>Copyright © 2026 电小匠</small>
-    <small><a class="footer-plain" href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">蜀ICP备2026078035号-1</a></small>
   </div>
 </footer>
 
@@ -1114,17 +1153,28 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
 })();
 </script>
 
-<!-- ================= 服务清单悬浮窗（最终版：内部仅文字） ================= -->
-<a class="svc-fab" id="svcFab" href="list.html" target="_blank" rel="noopener noreferrer" aria-label="点击此处查看服务清单">
-  <span class="fab-inner">
-    <span>点击此处查看服务清单</span>
-  </span>
-</a>
+<!-- ================= 服务清单 + 技术支持 悬浮窗组 ================= -->
+<div class="fab-group" id="fabGroup">
+
+  <a class="svc-fab" id="svcFab" href="list.html" target="_blank" rel="noopener noreferrer" aria-label="查看服务清单">
+    <span class="fab-inner">
+      <span>查看服务清单</span>
+    </span>
+  </a>
+
+  <a class="svc-fab" id="techFab" href="https://support.xjmep.net" target="_blank" rel="noopener noreferrer" aria-label="获取技术支持">
+    <span class="fab-inner">
+      <span>获取技术支持</span>
+    </span>
+  </a>
+
+</div>
 
 <script>
 /* ==========================================================================
-   服务清单悬浮窗：自动避让 + 位置切换
-   —— 首屏优先底部居中；滚动后优先右侧居中；
+   悬浮窗组：自动避让 + 位置切换 + 排列方向切换
+   —— 首屏（未滚动）：两个悬浮窗左右并排，优先底部居中；
+   —— 向下滚动后：两个悬浮窗上下布置，优先右侧居中；
    —— 每次计算时，枚举候选位置（底部居中 / 底部右 / 底部左 / 右侧居中 /
       左侧居中 / 顶部居中），检测与当前视口内关键内容（首屏文字、按钮、
       标题、二维码、图标栏、页脚链接等）的重叠面积；
@@ -1133,9 +1183,8 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
       等动态效果由 CSS 完成。
    ========================================================================== */
 (function(){
-  var fab = document.getElementById('svcFab');
-  if (!fab) return;
-  var inner = fab.querySelector('.fab-inner');
+  var group = document.getElementById('fabGroup');
+  if (!group) return;
 
   /* 需要避让的关键内容：首屏文字、按钮、各栏目标题、二维码、图标栏、页脚链接 */
   var obstaclesSel = [
@@ -1164,11 +1213,9 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     };
   }
 
-  function fabSize(){
-    var r = fab.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1){
-      r = inner.getBoundingClientRect();
-    }
+  /* 悬浮窗组整体尺寸（随排列方向变化：并排为横向长条，上下布置为竖向长条） */
+  function groupSize(){
+    var r = group.getBoundingClientRect();
     return { w: Math.max(r.width, 80), h: Math.max(r.height, 30) };
   }
 
@@ -1191,7 +1238,7 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     var vh = window.innerHeight;
     for (var i = 0; i < nodes.length; i++){
       var n = nodes[i];
-      if (n === fab || fab.contains(n)) continue;
+      if (group.contains(n)) continue;
       var r = n.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
       if (r.bottom <= 0 || r.top >= vh) continue;   /* 视口外的不算 */
@@ -1209,10 +1256,10 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     return (x2 - x1) * (y2 - y1);
   }
 
-  /* 选择位置：返回 { key, rect } */
+  /* 选择位置：返回 { key, rect, score } */
   function pick(scrolled){
     var vp = viewport();
-    var size = fabSize();
+    var size = groupSize();
     var e = vp.w <= 480 ? 16 : 24;
     var rects = candidateRects(vp.w, vp.h, size.w, size.h, e);
     var obs = obstacles();
@@ -1247,22 +1294,29 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
   function place(res){
     if (firstRun){
       /* 首次定位不做过渡，避免从 (0,0) 滑入的错觉 */
-      fab.style.transition = 'none';
+      group.style.transition = 'none';
     }
-    fab.style.left = Math.round(res.rect.left) + 'px';
-    fab.style.top  = Math.round(res.rect.top)  + 'px';
-    fab.dataset.pos = res.key;
+    group.style.left = Math.round(res.rect.left) + 'px';
+    group.style.top  = Math.round(res.rect.top)  + 'px';
+    group.dataset.pos = res.key;
 
     if (firstRun){
-      void fab.offsetWidth;       /* 强制重排 */
-      fab.style.transition = '';  /* 恢复 CSS 过渡 */
+      void group.offsetWidth;       /* 强制重排 */
+      group.style.transition = '';  /* 恢复 CSS 过渡 */
     }
   }
 
   function update(){
     var scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
     var vh = window.innerHeight;
-    var scrolled = scrollTop > Math.max(120, vh * 0.6);
+
+    /* 滚动过半屏后进入“上下布置”；回到首屏则恢复“左右并排” */
+    var scrolled = scrollTop > Math.max(120, vh * 0.5);
+
+    if (group.classList.contains('is-col') !== scrolled){
+      group.classList.toggle('is-col', scrolled);
+      void group.offsetWidth;   /* 排列方向改变后强制重排，再测量尺寸 */
+    }
 
     var res = pick(scrolled);
     place(res);
@@ -1270,7 +1324,7 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     if (firstRun){
       firstRun = false;
       requestAnimationFrame(function(){
-        fab.classList.add('ready');
+        group.classList.add('ready');
       });
     }
   }
