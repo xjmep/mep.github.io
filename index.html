@@ -8,12 +8,6 @@
 
 <!-- ==========================================================================
      网络兜底字体（仅用于本地字体子集中缺失的文字）
-     1) Noto Sans SC 与思源黑体 Source Han Sans 为同源同名字体（Source Han Sans = Noto Sans CJK），
-        Google Fonts 提供按 unicode-range 切分的分片，浏览器只会按需下载“本地子集里没有的
-        那一小部分文字”所在的分片，不会整包下载，也不会影响已收录文字的本地加载。
-     2) Rubik 为 logo 所用拉丁字体的同名字体网络版，同样只补齐本地 Rubik-MediumItalic
-        子集中缺失的字符（含斜体 500 字重）。
-     这里用 media="print" + onload 的方式异步加载，避免外部字体不可达时阻塞首屏渲染。
      ========================================================================== -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,14 +20,6 @@
 
 <style>
 
-  /* ==========================================================================
-     一、自托管字体（字体文件位于本 HTML 同目录下的 fonts 文件夹）
-     - 标题：SourceHanSansCN-Bold.woff2
-     - 正文 / 页脚：SourceHanSansCN-Regular.woff2
-     - 首屏 logo 文字：Rubik-MediumItalic.woff2
-     说明：这里只声明实际存在的 .woff2 文件，避免浏览器对不存在的 .woff/.ttf/.otf
-           发起无效请求；woff2 体积最小、压缩率最高，且现代浏览器全面支持。
-     ========================================================================== */
   @font-face{
     font-family:"SourceHanSansCN-Bold";
     src:url("fonts/SourceHanSansCN-Bold.woff2") format("woff2");
@@ -48,7 +34,6 @@
     font-style:normal;
     font-display:swap;
   }
-  /* logo 文字字体：Rubik Medium Italic（字体文件本身即为斜体字形） */
   @font-face{
     font-family:"Rubik-MediumItalic";
     src:url("fonts/Rubik-MediumItalic.woff2") format("woff2");
@@ -64,31 +49,22 @@
     --ink-soft:#9A5B00;
     --btn:#3A3A3A;
 
-    /* ===== 全站默认首选字体：自托管 woff2 =====
-       本地字体族排在第一位，其后紧跟同名字体 Noto Sans SC / Rubik（网络版），
-       仅在“本地字体子集中找不到该文字”时自动联网补齐，其他字体一律不用。 */
-    --font-title:"SourceHanSansCN-Bold","Noto Sans SC",sans-serif;   /* 标题 */
-    --font-sans:"SourceHanSansCN-Regular","Noto Sans SC",sans-serif;  /* 正文 / 页脚 */
-    --font-logo:"Rubik-MediumItalic","Rubik",sans-serif;              /* 首屏 logo 文字 */
+    --font-title:"SourceHanSansCN-Bold","Noto Sans SC",sans-serif;
+    --font-sans:"SourceHanSansCN-Regular","Noto Sans SC",sans-serif;
+    --font-logo:"Rubik-MediumItalic","Rubik",sans-serif;
 
-    /* ===== 字重规范：标题 700，正文比标题小两号（400） ===== */
     --fw-title:700;
     --fw-body:400;
 
-    /* ===== 正文统一字号：以“工程设计｜机电顾问”当前大小（0.98rem）为基准 ===== */
     --fs-body:0.98rem;
-
-    /* ===== 卡片标题字号：比正文大两号（1.1rem = 0.98rem + 0.12rem） ===== */
     --fs-card-title:1.1rem;
   }
   *{
     margin:0;padding:0;box-sizing:border-box;
-    /* 全站所有弧形统一为 n≈5 的五次超椭圆（浏览器不支持时自动回退为普通圆角） */
     corner-shape:squircle;
   }
   html{-webkit-text-size-adjust:100%;}
 
-  /* body 默认使用自托管 Regular，即全站默认首选字体 */
   body{
     font-family:var(--font-sans);
     font-weight:var(--fw-body);
@@ -104,7 +80,6 @@
     min-height:100vh;
     display:flex;flex-direction:column;justify-content:center;align-items:center;
     text-align:center;
-    /* 上下内边距随视口高度自适应：矮屏不拥挤，高屏不空荡 */
     padding:clamp(20px,3.5vh,56px) 20px;
     color:#000000;
   }
@@ -114,15 +89,10 @@
     margin:0 auto;
     display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;
     text-align:center;
-    /* 撑满首屏高度，让内容之间的行距与上下页边距自动均分，整屏更协调 */
     flex:1 1 auto;
     gap:clamp(12px,1.8vh,26px);
   }
 
-  /* 首屏 logo：文字“XJ MEP”
-     —— 宽度内容自适应（fit-content），由 .hero-inner 的 align-items:center
-        保证与其他行文字同一垂直中轴线对齐；
-        字号仍与原 logo 占位 min(320px,70vw) 按比例联动，视觉大小基本不变。 */
   .hero-logo{
     width:fit-content;
     max-width:100%;
@@ -139,7 +109,6 @@
     white-space:nowrap;
   }
 
-  /* 顶部小标语：电脑端字号与“承接机电全专业 CAD 图纸”一致 */
   .hero-topline{
     font-size:clamp(1.05rem,4vw,1.8rem);
     font-weight:var(--fw-title);
@@ -167,19 +136,16 @@
 
   .sub-line{
     width:100%;
-    /* 电脑端字号与“承接机电全专业 CAD 图纸”一致 */
     font-size:clamp(1.05rem,4vw,1.8rem);
     font-weight:var(--fw-title);
     color:#000000;
     text-align:center;
-    /* 字距由 JS 按需收紧（只动字距，不动字号） */
     letter-spacing:var(--sl-ls,.04em);
   }
   .sub-line-inner{
     display:inline-block;
     white-space:nowrap;
   }
-  /* 词间距用 padding 实现，便于脚本准确测量整行宽度 */
   .sub-line .nw{
     display:inline-block;
     white-space:nowrap;
@@ -225,12 +191,10 @@
     transition:.25s;
   }
   .card:hover{transform:translateY(-5px);box-shadow:0 12px 28px rgba(243,156,18,.35);}
-  /* 卡片标题：比正文字号大两号（1.1rem），字重保持 700 */
   .card h3{font-size:var(--fs-card-title);font-weight:var(--fw-title);color:var(--ink-soft);}
   .card p{margin-top:10px;color:#000000;font-size:var(--fs-body);}
 
   .steps{margin-top:40px;}
-  /* 步骤项：无边框、无背景色，保持与页面一致的简洁列表外观 */
   .step{
     display:flex;gap:22px;align-items:flex-start;
     padding:14px 0;margin-bottom:6px;
@@ -256,7 +220,6 @@
     font-size:var(--fs-body);white-space:nowrap;
   }
   th{background:var(--bg);color:#000000;font-weight:var(--fw-title);}
-  /* ===== 表头黄色背景：左下、右下角与左上、右上角一致（同为 14px 超椭圆圆角） ===== */
   thead th:first-child{
     border-top-left-radius:14px;
     border-bottom-left-radius:14px;
@@ -273,7 +236,6 @@
     font-weight:var(--fw-title);letter-spacing:.1em;font-size:1.05rem;
   }
 
-  /* ===== 页脚信息行：统一行距，四行间距一致 ===== */
   .footer-info{
     margin-top:12px;
     line-height:1.9;
@@ -288,7 +250,6 @@
     font-size:.85rem;
   }
 
-  /* ===== 页脚内的邮箱链接、备案号链接、域名链接：保持白色、无下划线，悬停也不变色不变线 ===== */
   footer a.footer-plain,
   footer a.footer-plain:hover,
   footer a.footer-plain:focus,
@@ -304,11 +265,6 @@
     color:#FFFFFF;
   }
 
-  /* ==========================================================================
-     页脚链接行（网站协议 / 产品说明 / 在线留言 / 关于我们）
-     —— 用 flex 单行排列；链接间距由 JS 按可用宽度自动收紧（--fl-gap），
-        极窄屏兜底时才会轻微缩小字号（--fl-fs），确保四个按钮始终一行显示。
-     ========================================================================== */
   .footer-links{
     margin-top:6px;
     width:100%;
@@ -333,7 +289,6 @@
   .detail-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
   .detail-grid .card{padding:20px 18px;}
 
-  /* ===== 二维码外框：统一为正方形，尺寸以微信二维码为准 ===== */
   .note-qr{
     display:block;
     width:min(150px,55vw);
@@ -361,7 +316,6 @@
     background:none;border:none;line-height:1;
   }
 
-  /* ===== 微信二维码弹窗文字：常规字重、不加粗；字号增大两号（1.05rem + 0.12rem = 1.17rem） ===== */
   #qr-modal p{
     margin-top:14px;
     font-family:var(--font-sans);
@@ -370,7 +324,6 @@
     font-size:1.17rem;
   }
 
-  /* ===== 公众号二维码弹窗文字：思源黑体、黑色、不加粗；字号增大两号 ===== */
   #gzh-modal p{
     margin-top:14px;
     font-family:var(--font-sans);
@@ -380,7 +333,6 @@
     letter-spacing:.04em;
   }
 
-  /* ===== 电话弹窗文字：不加粗 ===== */
   #phone-modal .tel{
     display:block;
     font-family:var(--font-sans);
@@ -402,6 +354,47 @@
   .preview-hint{
     display:block;font-family:var(--font-sans);
     font-size:.8em;font-weight:var(--fw-body);color:#8a5100;letter-spacing:.05em;margin-top:2px;
+  }
+
+  /* ==========================================================================
+     查看旧版链接：位于二维码区与底部图标栏之间，居中显示
+     —— 上、下空白高度完全一致：均为 42px
+        上：二维码区底部 50px - 8px = 42px
+        下：16px + 图标栏顶部 26px = 42px
+     —— 无下横线，鼠标悬停时文字颜色不变；
+     —— 文字大小在 1rem 基础上再放大两号（+0.12rem），即 1.12rem。
+     ========================================================================== */
+  .legacy-link-wrap{
+    text-align:center;
+    padding:0 10px 16px;   /* 下空白：16px + 图标栏顶部 26px = 42px */
+    margin-top:-8px;       /* 上空白：二维码区底部 50px - 8px = 42px */
+    font-size:0;           /* 消除父级行高/基线对齐带来的额外底部空隙 */
+    line-height:0;
+  }
+  .legacy-link{
+    display:inline-block;
+    vertical-align:top;
+    font-family:var(--font-sans);
+    font-weight:var(--fw-body);
+    font-size:1.12rem;     /* 原 1rem，再放大两号（+0.12rem） */
+    letter-spacing:.05em;
+    color:#000000;
+    text-decoration:none;
+    padding:0;
+    line-height:1.4;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .legacy-link:hover,
+  .legacy-link:focus,
+  .legacy-link:active,
+  .legacy-link:visited{
+    color:#000000;
+    text-decoration:none;
+  }
+  .legacy-link:focus-visible{
+    outline:2px solid var(--bg);
+    outline-offset:3px;
+    border-radius:4px;
   }
 
   /* ===== 底部图标栏 ===== */
@@ -480,10 +473,6 @@
     #qr-modal .box,#phone-modal .box,#gzh-modal .box{padding:28px 22px;}
   }
 
-  /* ==========================================================================
-     首屏新增“在线留言”按钮后为三个按钮：窄屏自动收紧按钮间距与内边距，
-     保证三个按钮始终一行显示（只动间距/内边距，字号保持原规范）。
-     ========================================================================== */
   @media(max-width:380px){
     .cta-group{gap:10px;}
     .cta{padding:8px 9px;letter-spacing:.08em;text-indent:.08em;}
@@ -493,15 +482,6 @@
     .cta{padding:8px 7px;letter-spacing:.04em;text-indent:.04em;}
   }
 
-  /* ==========================================================================
-     字体绑定：全部以自托管 woff2 为首选
-     1) 所有标题类文字统一使用 SourceHanSansCN-Bold；
-        若某个字不在 Bold 子集内，则自动落到同名字体 Noto Sans SC 的 700 字重分片。
-     2) 正文、页脚、说明性小字统一使用 SourceHanSansCN-Regular；
-        缺失字符同样自动由同名字体 Noto Sans SC 的 400 字重分片补齐。
-     3) 首屏 logo 文字使用 Rubik-MediumItalic，缺失字符自动落到网络同名
-        Rubik 斜体 500 字重分片。
-     ========================================================================== */
   .hero-topline,
   .hero h1,
   .hero .sub,
@@ -523,18 +503,8 @@
     font-family:var(--font-sans);
   }
 
-  /* ==========================================================================
-     手机浏览器 / 微信内置浏览器 专项适配
-     1) 首屏高度改用真实可视区高度（--vh），并用 space-evenly 让元素行距
-        与上下页边距均分，避免内容被压在中间、上下留白过大
-     2) “承接机电全专业 CAD 图纸”“一对一服务·非中介·不分包·不转包”字号加大两号
-     3) 小标语一行显示：放不下时由 JS 自动收紧字距（不改字号）
-     ========================================================================== */
   @media (max-width:640px), (hover:none) and (pointer:coarse){
-
-    /* ---- 1. 首屏垂直节奏 ---- */
     .hero{
-      /* 真实可视高度：JS 写入 --vh；不支持时回退 100vh；支持 svh 的浏览器优先 */
       min-height:100vh;
       min-height:calc(var(--vh,1vh) * 100);
       min-height:100svh;
@@ -543,7 +513,7 @@
     }
     .hero-inner{
       flex:1 1 auto;
-      justify-content:space-evenly;   /* 行距与上下页边距协调均分 */
+      justify-content:space-evenly;
       gap:clamp(8px,1.6vh,18px);
     }
     .hero-topline{
@@ -555,20 +525,16 @@
     .hero h1{
       line-height:1.32;
     }
-
-    /* ---- 2. 两行正文字号加大两号 ---- */
     .hero .sub{
       font-size:clamp(1.28rem,5.2vw,2.1rem);
       line-height:1.45;
     }
     .hero .sub-line{
-      /* 手机端字号与“承接机电全专业 CAD 图纸”保持一致 */
       font-size:clamp(1.28rem,5.2vw,2.1rem);
       line-height:1.5;
     }
   }
 
-  /* 极窄屏回退，避免间距过大导致横向溢出 */
   @media (max-width:350px){
     .hero-topline{
       gap:8px;
@@ -578,15 +544,6 @@
 
   /* ==========================================================================
      服务清单 / 技术支持 悬浮窗组
-     —— 首屏（未滚动）两个悬浮窗左右并排；
-     —— 向下滚动后自动改为上下布置（竖向堆叠）；
-     —— 整体位置由 JS 根据当前视口与内容自动避让（底部居中 / 底部左右 /
-        右侧居中 / 左侧居中 / 顶部居中），避免与首屏文字、按钮等重叠；
-     —— 首屏优先底部居中，滚动后优先右侧居中；
-     —— 每个悬浮窗为胶囊圆角（与“微信咨询”按钮一致）；
-     —— 内部只有文字，无任何图标、符号或按钮元素；
-     —— 保留轻微浮动、背景流光、高光扫过等动态效果；
-     —— 分别在新标签页打开 list.html 与 https://support.xjmep.net。
      ========================================================================== */
   .fab-group{
     position:fixed;
@@ -611,7 +568,6 @@
     opacity:1;
     visibility:visible;
   }
-  /* 滚动后：两个悬浮窗上下布置 */
   .fab-group.is-col{
     flex-direction:column;
     gap:12px;
@@ -638,31 +594,26 @@
     background-size:220% 220%;
     color:var(--bg);
     font-family:var(--font-sans);
-    /* 与“微信咨询”按钮 .cta 字号保持一致；并排时窄屏由 --fab-fs 收紧，保证一行放下 */
     font-size:var(--fab-fs,clamp(.95rem,3.7vw,1.15rem));
     font-weight:var(--fw-body);
     letter-spacing:.06em;
     line-height:1.2;
     white-space:nowrap;
-    /* 胶囊圆角，与“微信咨询”按钮一致 */
     border-radius:999px;
     box-shadow:0 8px 24px rgba(0,0,0,.24);
     overflow:hidden;
     animation:fabFloat 3.6s ease-in-out infinite, fabBgShift 7s ease-in-out infinite;
   }
 
-  /* 内层轻微上下浮动 */
   @keyframes fabFloat{
     0%,100%{transform:translateY(0);}
     50%{transform:translateY(-3px);}
   }
-  /* 背景流光渐变缓慢流动 */
   @keyframes fabBgShift{
     0%,100%{background-position:0% 50%;}
     50%{background-position:100% 50%;}
   }
 
-  /* 高光扫过（纯背景光影，不占布局、不产生任何元素） */
   .svc-fab .fab-inner::after{
     content:"";
     position:absolute;
@@ -692,18 +643,12 @@
     border-radius:999px;
   }
 
-  /* ==========================================================================
-     并排（首屏）时的窄屏自适应：
-     两个悬浮窗左右排布，必须一行放得下，因此只在此状态下收紧字号；
-     上下布置（滚动后）仍使用与“微信咨询”按钮一致的原字号。
-     ========================================================================== */
   @media (max-width:520px){
     .fab-group:not(.is-col){
       --fab-fs:clamp(.75rem,3.9vw,1.15rem);
     }
   }
 
-  /* 窄屏下只收紧内边距与字距 */
   @media (max-width:480px){
     .fab-group{gap:10px;}
     .fab-group.is-col{gap:10px;}
@@ -748,7 +693,6 @@
     <div class="cta-group">
       <button class="cta" type="button" onclick="document.getElementById('qr-modal').style.display='flex'">微信咨询</button>
       <button class="cta" type="button" onclick="document.getElementById('phone-modal').style.display='flex'">电话咨询</button>
-      <!-- 新增：在线留言（新标签页打开 message.html） -->
       <a class="cta" href="message.html" target="_blank" rel="noopener noreferrer">在线留言</a>
     </div>
   </div>
@@ -843,7 +787,12 @@
 
 </div>
 
-<!-- 底部图标栏：用 button + data-href 结构，绕开拦截器对 a[href*=社交域名] 的识别 -->
+<!-- 查看旧版 -->
+<div class="legacy-link-wrap">
+  <a class="legacy-link" href="http://web.xjmep.com" target="_blank" rel="noopener noreferrer">查看旧版</a>
+</div>
+
+<!-- 底部图标栏 -->
 <div class="icon-strip">
 
   <button type="button" class="ib"
@@ -881,15 +830,12 @@
 </div>
 
 <footer id="contact">
-  <!-- 四个链接：由 JS 按可用宽度自动收紧间距，保证始终一行显示 -->
   <div class="footer-links" id="footerLinks">
     <a href="agreement.html" target="_blank" rel="noopener noreferrer">网站协议</a>
     <a href="explain.html" target="_blank" rel="noopener noreferrer">产品说明</a>
-    <!-- 新增：在线留言（新标签页打开 message.html） -->
     <a href="message.html" target="_blank" rel="noopener noreferrer">在线留言</a>
     <a href="about.html" target="_blank" rel="noopener noreferrer">关于我们</a>
   </div>
-  <!-- 页脚信息四行：统一行距，间距一致 -->
   <div class="footer-info">
     <small>Designed by <a class="footer-plain" href="https://www.xjmep.design" target="_blank" rel="noopener noreferrer">xjmep.design</a></small>
     <small>Email：<a class="footer-plain" href="mailto:dxj@xjmep.com">dxj@xjmep.com</a></small>
@@ -898,11 +844,6 @@
 </footer>
 
 <script>
-/* ==========================================================================
-   真实可视区高度（--vh）
-   移动端 100vh 常包含浏览器地址栏，导致首屏高度偏大、内容被压在中间；
-   这里用 innerHeight 写入 --vh，并在尺寸变化时更新。
-   ========================================================================== */
 (function(){
   function setVh(){
     document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
@@ -913,7 +854,6 @@
   window.addEventListener('load', setVh);
 })();
 
-/* ============ 轻提示 ============ */
 function showToast(msg){
   var t = document.getElementById('toast');
   if (!t) return;
@@ -923,7 +863,6 @@ function showToast(msg){
   showToast._timer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
 }
 
-/* ============ 新标签页打开网页 ============ */
 function openUrl(url){
   try{
     var w = window.open(url, '_blank');
@@ -933,7 +872,6 @@ function openUrl(url){
   }
 }
 
-/* ============ 尝试唤起 APP，失败回退网页 ============ */
 function tryOpenScheme(scheme, webUrl){
   var appOpened = false;
   function onHide(){ if (document.hidden) appOpened = true; }
@@ -950,7 +888,6 @@ function tryOpenScheme(scheme, webUrl){
   }, 2000);
 }
 
-/* ============ 点击处理 ============ */
 function openInApp(scheme, webUrl, appName){
   var ua = navigator.userAgent;
   var isWechat = /MicroMessenger/i.test(ua);
@@ -970,10 +907,8 @@ function openInApp(scheme, webUrl, appName){
   tryOpenScheme(scheme, webUrl);
 }
 
-/* ============ 绑定底部图标按钮 ============ */
 document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
   btn.addEventListener('click', function(){
-    /* 弹窗类按钮（如公众号二维码） */
     var modalId = btn.getAttribute('data-modal');
     if (modalId){
       var m = document.getElementById(modalId);
@@ -990,16 +925,9 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
   });
 });
 
-/* ==========================================================================
-   首屏小标语：一行显示自适应
-   —— 仅在“一行放不下”时，自动逐级收紧字距（letter-spacing）与词间距，
-      绝不改变文字大小；能一行放下时不做任何调整。
-   ========================================================================== */
 (function(){
-
   var line = null, inner = null;
 
-  /* 测量“当前字距下”这句话的真实宽度（不影响页面布局） */
   function measureWidth(){
     if (!line || !inner) return 0;
     var probe = inner.cloneNode(true);
@@ -1023,19 +951,17 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     inner = line.querySelector('.sub-line-inner');
     if (!inner) return;
 
-    /* 先恢复默认字距 / 词间距 */
     line.style.removeProperty('--sl-ls');
     line.style.removeProperty('--nw-margin');
-    void line.offsetWidth; /* 强制重排 */
+    void line.offsetWidth;
 
-    var avail = line.clientWidth;      /* 可用宽度 */
+    var avail = line.clientWidth;
     if (!avail) return;
 
-    if (measureWidth() <= avail + 0.5) return;   /* 一行放得下 → 不调整 */
+    if (measureWidth() <= avail + 0.5) return;
 
-    /* 一行放不下 → 逐级收紧字距，再收紧词间距 */
-    var ls = 0.04;      /* 默认字距 0.04em */
-    var nm = 0.12;      /* 默认词间距 0.12em */
+    var ls = 0.04;
+    var nm = 0.12;
     var guard = 0;
 
     while (guard++ < 40){
@@ -1069,24 +995,13 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
   }
   setTimeout(fitSubLine, 400);
   setTimeout(fitSubLine, 1200);
-
 })();
 
-/* ==========================================================================
-   页脚链接行：一行显示自适应
-   —— “网站协议 / 产品说明 / 在线留言 / 关于我们”四个链接，
-      在手机浏览器、微信内置浏览器等窄屏环境下若无法一行放下，
-      自动逐级减小链接之间的间距（--fl-gap），确保四个按钮始终一行显示；
-      若能一行显示，则完全保持默认间距，不做任何调整。
-      仅当间距已压缩到 0 仍放不下（极窄屏兜底）时，才轻微缩小字号（--fl-fs）。
-   ========================================================================== */
 (function(){
-
   var wrap = null, links = null;
-  var DEFAULT_GAP = 28;    /* 默认链接间距（px），与 CSS 中 --fl-gap 的缺省值一致 */
-  var MIN_FONT    = 0.78;  /* 极窄屏兜底：字号下限（rem） */
+  var DEFAULT_GAP = 28;
+  var MIN_FONT    = 0.78;
 
-  /* 所有链接文字宽度之和（不含间距） */
   function linksWidth(){
     var total = 0;
     for (var i = 0; i < links.length; i++){
@@ -1101,12 +1016,11 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     links = wrap.querySelectorAll('a');
     if (!links.length) return;
 
-    /* 先复位到默认状态，再重新判断 */
     wrap.style.removeProperty('--fl-gap');
     wrap.style.removeProperty('--fl-fs');
-    void wrap.offsetWidth;   /* 强制重排 */
+    void wrap.offsetWidth;
 
-    var avail = wrap.clientWidth;   /* 可用宽度 */
+    var avail = wrap.clientWidth;
     if (!avail) return;
 
     var gaps = links.length - 1;
@@ -1114,17 +1028,14 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
 
     var w = linksWidth();
 
-    /* 默认间距即可一行显示 → 不做任何调整 */
     if (w + gaps * DEFAULT_GAP <= avail + 0.5) return;
 
-    /* 第一步：按可用宽度计算并收紧链接间距 */
     var gap = Math.floor((avail - w) / gaps);
     if (gap < 0) gap = 0;
     wrap.style.setProperty('--fl-gap', gap + 'px');
 
     if (w + gaps * gap <= avail + 0.5) return;
 
-    /* 第二步（极窄屏兜底）：间距已为 0 仍放不下时，轻微缩小字号 */
     var fs = 1;
     while (fs > MIN_FONT){
       fs = Math.round((fs - 0.02) * 100) / 100;
@@ -1149,7 +1060,6 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
   }
   setTimeout(fitFooterLinks, 400);
   setTimeout(fitFooterLinks, 1200);
-
 })();
 </script>
 
@@ -1171,22 +1081,10 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
 </div>
 
 <script>
-/* ==========================================================================
-   悬浮窗组：自动避让 + 位置切换 + 排列方向切换
-   —— 首屏（未滚动）：两个悬浮窗左右并排，优先底部居中；
-   —— 向下滚动后：两个悬浮窗上下布置，优先右侧居中；
-   —— 每次计算时，枚举候选位置（底部居中 / 底部右 / 底部左 / 右侧居中 /
-      左侧居中 / 顶部居中），检测与当前视口内关键内容（首屏文字、按钮、
-      标题、二维码、图标栏、页脚链接等）的重叠面积；
-   —— 选择重叠面积为 0 的首选位置；若全部重叠，则选择重叠面积最小的位置；
-   —— 位置切换使用 left/top 过渡，平滑移动；内层浮动、流光、高光扫过
-      等动态效果由 CSS 完成。
-   ========================================================================== */
 (function(){
   var group = document.getElementById('fabGroup');
   if (!group) return;
 
-  /* 需要避让的关键内容：首屏文字、按钮、各栏目标题、二维码、图标栏、页脚链接 */
   var obstaclesSel = [
     '.hero-topline',
     '.hero-logo',
@@ -1199,6 +1097,7 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     '.footer-links a',
     '.note-qr',
     '.footer-info small',
+    '.legacy-link',
     '#wechat-contact .sec-title',
     '#phone-contact .sec-title'
   ].join(',');
@@ -1213,13 +1112,11 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     };
   }
 
-  /* 悬浮窗组整体尺寸（随排列方向变化：并排为横向长条，上下布置为竖向长条） */
   function groupSize(){
     var r = group.getBoundingClientRect();
     return { w: Math.max(r.width, 80), h: Math.max(r.height, 30) };
   }
 
-  /* 各候选位置矩形（视口坐标，左上角 + 右下角） */
   function candidateRects(vw, vh, w, h, e){
     return {
       'pos-bottom-center': { left:(vw - w) / 2, top:vh - e - h, right:(vw + w) / 2, bottom:vh - e },
@@ -1231,7 +1128,6 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     };
   }
 
-  /* 当前视口内的关键障碍元素矩形 */
   function obstacles(){
     var nodes = document.querySelectorAll(obstaclesSel);
     var arr = [];
@@ -1241,7 +1137,7 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
       if (group.contains(n)) continue;
       var r = n.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
-      if (r.bottom <= 0 || r.top >= vh) continue;   /* 视口外的不算 */
+      if (r.bottom <= 0 || r.top >= vh) continue;
       arr.push(r);
     }
     return arr;
@@ -1256,7 +1152,6 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     return (x2 - x1) * (y2 - y1);
   }
 
-  /* 选择位置：返回 { key, rect, score } */
   function pick(scrolled){
     var vp = viewport();
     var size = groupSize();
@@ -1293,7 +1188,6 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
 
   function place(res){
     if (firstRun){
-      /* 首次定位不做过渡，避免从 (0,0) 滑入的错觉 */
       group.style.transition = 'none';
     }
     group.style.left = Math.round(res.rect.left) + 'px';
@@ -1301,8 +1195,8 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     group.dataset.pos = res.key;
 
     if (firstRun){
-      void group.offsetWidth;       /* 强制重排 */
-      group.style.transition = '';  /* 恢复 CSS 过渡 */
+      void group.offsetWidth;
+      group.style.transition = '';
     }
   }
 
@@ -1310,12 +1204,11 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     var scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
     var vh = window.innerHeight;
 
-    /* 滚动过半屏后进入“上下布置”；回到首屏则恢复“左右并排” */
     var scrolled = scrollTop > Math.max(120, vh * 0.5);
 
     if (group.classList.contains('is-col') !== scrolled){
       group.classList.toggle('is-col', scrolled);
-      void group.offsetWidth;   /* 排列方向改变后强制重排，再测量尺寸 */
+      void group.offsetWidth;
     }
 
     var res = pick(scrolled);
@@ -1349,11 +1242,9 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
     }).catch(function(){});
   }
 
-  /* 多次校正：布局稳定、字体加载、图片加载后 */
   setTimeout(update, 60);
   setTimeout(update, 420);
   setTimeout(update, 1100);
-
 })();
 </script>
 
