@@ -1010,6 +1010,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
+      height: auto;
+      overflow: visible;
       padding: 34px;
       border-radius: 22px;
       background: #fff;
@@ -1083,13 +1085,27 @@
       margin: 0 auto;
     }
 
+    /* ===== 表单状态提示：不加粗、水平居中、自动换行并撑开卡片高度 ===== */
     .form-status {
       grid-column: 1 / -1;
+      justify-self: stretch;
+      width: 100%;
+      max-width: 100%;
       min-height: 22px;
+      height: auto;
       margin: 0;
+      padding: 0 4px;
       color: var(--primary-2);
+      font-family: var(--font-body);
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 400;
+      line-height: 1.65;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      overflow: visible;
+      box-sizing: border-box;
     }
 
     /* ===== 新增：隐私提示（与“请留下您的需求”下方说明同一视觉风格） ===== */
@@ -1432,6 +1448,13 @@
       .lead-form select,
       .lead-form textarea { font-size: 16px; }
 
+      .form-status {
+        font-size: 14px;
+        line-height: 1.7;
+        padding: 0 2px;
+        max-width: 100%;
+      }
+
       .logo-text { gap: 2px; }
       .logo strong { font-size: 16px; }
       .logo small.sub-justify { font-size: 11.5px; }
@@ -1510,7 +1533,8 @@
     .hero-desc,
     .stat p,
     .modal-tip,
-    .privacy-note {
+    .privacy-note,
+    .form-status {
       font-weight: 400;
     }
 
@@ -1960,19 +1984,19 @@
 
               <label>
                 您的称呼
-                <input type="text" name="name" placeholder="请输入姓名或称呼" autocomplete="name" required />
+                <input type="text" name="name" placeholder="请输入称呼" autocomplete="name" required />
               </label>
               <label>
-                联系电话
-                <input type="tel" name="phone" placeholder="请输入联系电话" inputmode="tel" autocomplete="tel" required />
+                联系电话（选填）
+                <input type="tel" name="phone" placeholder="请输入联系电话（选填）" inputmode="tel" autocomplete="tel" />
               </label>
               <label>
                 联系微信
                 <input type="text" name="wechat" placeholder="请输入微信号（选填）" autocomplete="off" />
               </label>
               <label>
-                联系邮箱
-                <input type="email" name="email" placeholder="请输入联系邮箱" inputmode="email" autocomplete="email" required />
+                联系邮箱（选填）
+                <input type="email" name="email" placeholder="请输入联系邮箱（选填）" inputmode="email" autocomplete="email" />
               </label>
               <label>
                 建筑类型
@@ -2003,6 +2027,7 @@
                   <option>电梯与垂直交通</option>
                   <option>智能化与智慧运维</option>
                   <option>整体系统更新</option>
+                  <option>其他</option>
                 </select>
               </label>
               <label class="full">
@@ -2242,6 +2267,28 @@
     var formStatus = document.getElementById('formStatus');
 
     if (leadForm && formStatus) {
+      /* ===== 自定义必填提示文案：把浏览器默认的“请填写此字段”改为“这里需要填写” ===== */
+      var REQUIRED_MSG = '这里需要填写';
+
+      leadForm.querySelectorAll('input, textarea, select').forEach(function (field) {
+        // 浏览器准备弹出校验提示时触发
+        field.addEventListener('invalid', function () {
+          if (field.validity.valueMissing) {
+            field.setCustomValidity(REQUIRED_MSG);
+          } else {
+            field.setCustomValidity('');
+          }
+        });
+
+        // 用户一旦输入/修改，就清除自定义错误，避免字段被“锁死”为无效
+        field.addEventListener('input', function () {
+          field.setCustomValidity('');
+        });
+        field.addEventListener('change', function () {
+          field.setCustomValidity('');
+        });
+      });
+
       leadForm.addEventListener('submit', async function (event) {
         event.preventDefault();
 
@@ -2266,7 +2313,7 @@
 
           if (result.success) {
             formStatus.style.color = 'var(--primary-2)';
-            formStatus.textContent = '我们已关注到您的需求，我们将尽快与您取得联系，感谢您的等待。';
+            formStatus.textContent = '我们已关注到您的需求，我们将尽快与您联系，感谢您的等待。';
             leadForm.reset();
           } else {
             formStatus.style.color = '#c0392b';
