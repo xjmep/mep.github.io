@@ -9,19 +9,18 @@
   <title>留言</title>
   <meta name="description" content="小匠机电" />
 
-  <!-- 本地字体预加载 -->
+  <!-- 本地子集：只预加载正文 Regular，Bold 按需 -->
   <link rel="preload" href="./fonts/SourceHanSansCN-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="./fonts/SourceHanSansCN-Bold.woff2" as="font" type="font/woff2" crossorigin />
 
-  <!-- 在线兜底字体预连接：本地子集缺字时才会真正请求远程 OTF -->
+  <!-- 在线兜底：Noto Sans SC 分片（与思源黑体同源），异步加载 CSS，不阻塞首屏 -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.0.0/400.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.0.0/700.css" media="print" onload="this.media='all'" />
 
   <script>document.documentElement.classList.add('js');</script>
 
   <style>
-    /* ===== 思源黑体：本地子集 + 在线兜底 ===== */
-
-    /* 正文：本地子集 */
+    /* ===== 本地子集：思源黑体 ===== */
     @font-face {
       font-family: "SourceHanSansCN";
       src: url("./fonts/SourceHanSansCN-Regular.woff2") format("woff2");
@@ -30,28 +29,9 @@
       font-display: swap;
     }
 
-    /* 正文：本地缺字时在线补全 */
-    @font-face {
-      font-family: "SourceHanSansCN";
-      src: url("https://cdn.jsdelivr.net/gh/adobe-fonts/source-han-sans@release/SubsetOTF/CN/SourceHanSansCN-Regular.otf") format("opentype");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    /* 标题：本地子集 */
     @font-face {
       font-family: "SourceHanSansCN";
       src: url("./fonts/SourceHanSansCN-Bold.woff2") format("woff2");
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    /* 标题：本地缺字时在线补全 */
-    @font-face {
-      font-family: "SourceHanSansCN";
-      src: url("https://cdn.jsdelivr.net/gh/adobe-fonts/source-han-sans@release/SubsetOTF/CN/SourceHanSansCN-Bold.otf") format("opentype");
       font-weight: 700;
       font-style: normal;
       font-display: swap;
@@ -67,8 +47,12 @@
       --shadow: 0 18px 50px rgba(12, 34, 51, 0.12);
       --max: 1180px;
       --success-green: #1b7a3d;
-      --font: "SourceHanSansCN", -apple-system, BlinkMacSystemFont, "PingFang SC",
-              "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      /* 本地子集 → 在线 Noto Sans SC 分片 → 系统字体 */
+      --font: "SourceHanSansCN", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
+              "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      /* 表单控件用系统字体，用户输入任意汉字都不触发兜底字体加载 */
+      --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                 "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -130,7 +114,6 @@
       text-align: center;
     }
 
-    /* 三行提示文字统一使用同一套样式：字体、字号、颜色、行高、间距完全一致 */
     .section-head .hint-line {
       margin: 0;
       color: #000;
@@ -157,28 +140,21 @@
       color: inherit;
     }
 
-    /* ===== 无法一行显示时，强制单行并自动压缩字间距 ===== */
     .section-head .hint-line .nowrap-fit {
       white-space: nowrap;
       letter-spacing: normal;
     }
 
     @media (max-width: 640px) {
-      .section-head .hint-line .nowrap-fit {
-        letter-spacing: -0.04em;
-      }
+      .section-head .hint-line .nowrap-fit { letter-spacing: -0.04em; }
     }
 
     @media (max-width: 420px) {
-      .section-head .hint-line .nowrap-fit {
-        letter-spacing: -0.08em;
-      }
+      .section-head .hint-line .nowrap-fit { letter-spacing: -0.08em; }
     }
 
     @media (max-width: 360px) {
-      .section-head .hint-line .nowrap-fit {
-        letter-spacing: -0.12em;
-      }
+      .section-head .hint-line .nowrap-fit { letter-spacing: -0.12em; }
     }
 
     .contact-grid {
@@ -200,9 +176,7 @@
       box-shadow: var(--shadow);
     }
 
-    .lead-form > * {
-      min-width: 0;
-    }
+    .lead-form > * { min-width: 0; }
 
     .lead-form label {
       display: grid;
@@ -221,7 +195,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;
-      font-family: inherit;
+      font-family: var(--font-ui);
       font-size: 15px;
       font-weight: 400;
       color: #000;
@@ -309,9 +283,7 @@
       text-align: center;
     }
 
-    .form-status.success {
-      color: var(--success-green);
-    }
+    .form-status.success { color: var(--success-green); }
 
     .js .reveal {
       opacity: 0;
@@ -355,8 +327,6 @@
       .js .reveal { opacity: 1; transform: none; transition: none; }
       .btn { transition: none; }
     }
-
-    input, textarea, [contenteditable] { caret-color: transparent; }
   </style>
 </head>
 <body>
@@ -472,11 +442,9 @@
 
     if (!leadForm || !formStatus) return;
 
-    /* ===== 自定义必填提示文案：把浏览器默认的“请填写此字段”改为“这里需要填写” ===== */
     var REQUIRED_MSG = '这里需要填写';
 
     leadForm.querySelectorAll('input, textarea, select').forEach(function (field) {
-      // 浏览器准备弹出校验提示时触发
       field.addEventListener('invalid', function () {
         if (field.validity.valueMissing) {
           field.setCustomValidity(REQUIRED_MSG);
@@ -485,7 +453,6 @@
         }
       });
 
-      // 用户一旦输入/修改，就清除自定义错误，避免字段被“锁死”为无效
       field.addEventListener('input', function () {
         field.setCustomValidity('');
       });
@@ -494,8 +461,12 @@
       });
     });
 
+    var submitting = false;
+
     leadForm.addEventListener('submit', function (event) {
       event.preventDefault();
+      if (submitting) return;
+      submitting = true;
 
       var submitBtn = leadForm.querySelector('button[type="submit"]');
       var originalText = submitBtn ? submitBtn.textContent : '';
@@ -509,10 +480,14 @@
       formStatus.style.color = '';
       formStatus.textContent = '正在提交，请稍候...';
 
+      var controller = new AbortController();
+      var timeoutId = setTimeout(function () { controller.abort(); }, 15000);
+
       fetch(leadForm.action, {
         method: 'POST',
         body: new FormData(leadForm),
-        headers: { Accept: 'application/json' }
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
       })
         .then(function (response) { return response.json(); })
         .then(function (result) {
@@ -527,12 +502,18 @@
             formStatus.textContent = '提交失败：' + (result.message || '请稍后重试或直接电话联系。');
           }
         })
-        .catch(function () {
+        .catch(function (err) {
           formStatus.classList.remove('success');
           formStatus.style.color = '#c0392b';
-          formStatus.textContent = '网络异常，请检查连接后重试，或直接电话联系。';
+          if (err && err.name === 'AbortError') {
+            formStatus.textContent = '提交超时，请检查网络后重试，或直接电话联系。';
+          } else {
+            formStatus.textContent = '网络异常，请检查连接后重试，或直接电话联系。';
+          }
         })
         .then(function () {
+          clearTimeout(timeoutId);
+          submitting = false;
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.textContent = originalText;
