@@ -367,7 +367,7 @@
     flex-wrap:nowrap;
     gap:clamp(10px,5vw,56px);
     padding:0 10px 16px;   /* 下空白：16px + 图标栏顶部 26px = 42px */
-    margin-top:-8px;       /* 上空白：二维码区底部 50px - 8px = 42px */
+    margin-top:-4px;       /* 上空白：二维码区底部 50px - 4px = 46px */
     font-size:0;           /* 消除父级行高/基线对齐带来的额外底部空隙 */
     line-height:0;
   }
@@ -776,15 +776,15 @@
 <div style="display:flex; justify-content:center; align-items:flex-start; gap:40px; flex-wrap:wrap; padding:50px 10px; margin:0;">
 
   <div id="wechat-contact" style="text-align:center; padding:0; margin:0;">
-    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(0.95rem,3.5vw,1.55rem);">添加微信</span>
+    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(1.42rem,6vw,1.55rem);">添加微信</span>
     <br>
-    <img class="note-qr" src="wechat.webp" alt="微信二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:8px auto 0;" onclick="document.getElementById('qr-modal').style.display='flex'">
+    <img class="note-qr" src="wechat.webp" alt="微信二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:12px auto 0;" onclick="document.getElementById('qr-modal').style.display='flex'">
   </div>
 
   <div id="phone-contact" style="text-align:center; padding:0; margin:0;">
-    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(0.95rem,3.5vw,1.55rem);">拨打电话</span>
+    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(1.42rem,6vw,1.55rem);">拨打电话</span>
     <br>
-    <img class="note-qr" src="phone.webp" alt="电话二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:8px auto 0;" onclick="document.getElementById('phone-modal').style.display='flex'">
+    <img class="note-qr" src="phone.webp" alt="电话二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:12px auto 0;" onclick="document.getElementById('phone-modal').style.display='flex'">
   </div>
 
 </div>
