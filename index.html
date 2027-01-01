@@ -357,15 +357,15 @@
   }
 
   /* ==========================================================================
-     打开旧版链接：位于二维码区与底部图标栏之间，居中显示
-     —— 上、下空白高度完全一致：均为 42px
-        上：二维码区底部 50px - 8px = 42px
-        下：16px + 图标栏顶部 26px = 42px
-     —— 无下横线，鼠标悬停时文字颜色不变；
-     —— 文字大小在 1rem 基础上再放大两号（+0.12rem），即 1.12rem。
+     技术文章 / 设计规范 / 打开旧版：位于二维码区与底部图标栏之间，居中显示
+     —— 三个链接字体格式、字号一致，间距一致
      ========================================================================== */
-  .legacy-link-wrap{
-    text-align:center;
+  .legacy-links-wrap{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:clamp(10px,5vw,56px);
     padding:0 10px 16px;   /* 下空白：16px + 图标栏顶部 26px = 42px */
     margin-top:-8px;       /* 上空白：二维码区底部 50px - 8px = 42px */
     font-size:0;           /* 消除父级行高/基线对齐带来的额外底部空隙 */
@@ -374,9 +374,11 @@
   .legacy-link{
     display:inline-block;
     vertical-align:top;
+    flex:0 0 auto;
+    white-space:nowrap;
     font-family:var(--font-sans);
     font-weight:700;
-    font-size:1.12rem;     /* 原 1rem，再放大两号（+0.12rem） */
+    font-size:1.12rem;
     letter-spacing:.05em;
     color:#000000;
     text-decoration:none;
@@ -774,21 +776,23 @@
 <div style="display:flex; justify-content:center; align-items:flex-start; gap:40px; flex-wrap:wrap; padding:50px 10px; margin:0;">
 
   <div id="wechat-contact" style="text-align:center; padding:0; margin:0;">
-    <span class="sec-title" style="background:none;font-size:clamp(1.1rem,4vw,1.8rem);">添加微信</span>
+    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(0.95rem,3.5vw,1.55rem);">添加微信</span>
     <br>
-    <img class="note-qr" src="wechat.webp" alt="微信二维码" loading="lazy" decoding="async" style="cursor:pointer;" onclick="document.getElementById('qr-modal').style.display='flex'">
+    <img class="note-qr" src="wechat.webp" alt="微信二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:8px auto 0;" onclick="document.getElementById('qr-modal').style.display='flex'">
   </div>
 
   <div id="phone-contact" style="text-align:center; padding:0; margin:0;">
-    <span class="sec-title" style="background:none;font-size:clamp(1.1rem,4vw,1.8rem);">拨打电话</span>
+    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(0.95rem,3.5vw,1.55rem);">拨打电话</span>
     <br>
-    <img class="note-qr" src="phone.webp" alt="电话二维码" loading="lazy" decoding="async" style="cursor:pointer;" onclick="document.getElementById('phone-modal').style.display='flex'">
+    <img class="note-qr" src="phone.webp" alt="电话二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:8px auto 0;" onclick="document.getElementById('phone-modal').style.display='flex'">
   </div>
 
 </div>
 
-<!-- 打开旧版 -->
-<div class="legacy-link-wrap">
+<!-- 技术文章 / 设计规范 / 打开旧版 -->
+<div class="legacy-links-wrap">
+  <a class="legacy-link" href="https://www.xjmep.design/jswz/jswz.html" target="_blank" rel="noopener noreferrer">技术文章</a>
+  <a class="legacy-link" href="https://web.xjmep.net/sjgf/sjgf.html" target="_blank" rel="noopener noreferrer">设计规范</a>
   <a class="legacy-link" href="http://web.xjmep.com" target="_blank" rel="noopener noreferrer">打开旧版</a>
 </div>
 
