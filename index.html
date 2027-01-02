@@ -302,6 +302,35 @@
     box-sizing:border-box;
   }
 
+  /* 微信 / 电话 联系块：标题与二维码统一左右居中 */
+  .contact-card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    text-align:center;
+    padding:0;
+    margin:0;
+    width:min(150px,55vw);
+    flex:0 0 auto;
+  }
+  .contact-card .contact-title{
+    display:block;
+    background:none;
+    padding:0;
+    margin:0;
+    line-height:1.2;
+    font-size:clamp(1.42rem,6vw,1.55rem);
+    letter-spacing:0;
+    text-align:center;
+    width:100%;
+    max-width:100%;
+  }
+  .contact-card .note-qr{
+    width:100%;
+    margin:12px auto 0;
+  }
+
   #qr-modal,#phone-modal,#gzh-modal{
     display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;
     align-items:center;justify-content:center;padding:20px;
@@ -365,7 +394,7 @@
     justify-content:center;
     align-items:center;
     flex-wrap:nowrap;
-    gap:clamp(10px,5vw,56px);
+    gap:var(--legacy-gap, clamp(10px,5vw,56px));
     padding:0 10px 16px;   /* 下空白：16px + 图标栏顶部 26px = 42px */
     margin-top:-4px;       /* 上空白：二维码区底部 50px - 4px = 46px */
     font-size:0;           /* 消除父级行高/基线对齐带来的额外底部空隙 */
@@ -775,16 +804,14 @@
 <!-- 二维码区域：添加微信 + 拨打电话 并排居中 -->
 <div style="display:flex; justify-content:center; align-items:flex-start; gap:40px; flex-wrap:wrap; padding:50px 10px; margin:0;">
 
-  <div id="wechat-contact" style="text-align:center; padding:0; margin:0;">
-    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(1.42rem,6vw,1.55rem);">添加微信</span>
-    <br>
-    <img class="note-qr" src="wechat.webp" alt="微信二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:12px auto 0;" onclick="document.getElementById('qr-modal').style.display='flex'">
+  <div id="wechat-contact" class="contact-card">
+    <span class="sec-title contact-title">添加微信</span>
+    <img class="note-qr" src="wechat.webp" alt="微信二维码" loading="lazy" decoding="async" style="cursor:pointer;" onclick="document.getElementById('qr-modal').style.display='flex'">
   </div>
 
-  <div id="phone-contact" style="text-align:center; padding:0; margin:0;">
-    <span class="sec-title" style="background:none;padding:0;line-height:1.2;font-size:clamp(1.42rem,6vw,1.55rem);">拨打电话</span>
-    <br>
-    <img class="note-qr" src="phone.webp" alt="电话二维码" loading="lazy" decoding="async" style="cursor:pointer;margin:12px auto 0;" onclick="document.getElementById('phone-modal').style.display='flex'">
+  <div id="phone-contact" class="contact-card">
+    <span class="sec-title contact-title">拨打电话</span>
+    <img class="note-qr" src="phone.webp" alt="电话二维码" loading="lazy" decoding="async" style="cursor:pointer;" onclick="document.getElementById('phone-modal').style.display='flex'">
   </div>
 
 </div>
@@ -1064,6 +1091,76 @@ document.querySelectorAll('.icon-strip .ib').forEach(function(btn){
   }
   setTimeout(fitFooterLinks, 400);
   setTimeout(fitFooterLinks, 1200);
+})();
+
+/* 技术文章 / 设计规范 / 打开旧版：手机、微信浏览器自动加大间距；电脑端保持原样 */
+(function(){
+  var wrap = document.querySelector('.legacy-links-wrap');
+  if (!wrap) return;
+  var links = wrap.querySelectorAll('.legacy-link');
+  if (!links.length) return;
+
+  function isMobileBrowser(){
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile|Windows Phone|HarmonyOS/i.test(ua)) {
+      return true;
+    }
+    var coarse = false;
+    try{
+      coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    }catch(e){}
+    if (coarse && Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 640) {
+      return true;
+    }
+    return false;
+  }
+
+  function fitLegacyGap(){
+    wrap.style.removeProperty('--legacy-gap');
+
+    if (!isMobileBrowser()) {
+      return;
+    }
+
+    var cs = window.getComputedStyle(wrap);
+    var padL = parseFloat(cs.paddingLeft) || 0;
+    var padR = parseFloat(cs.paddingRight) || 0;
+    var avail = wrap.clientWidth - padL - padR;
+    if (avail <= 0) return;
+
+    var total = 0;
+    for (var i = 0; i < links.length; i++){
+      total += links[i].getBoundingClientRect().width;
+    }
+
+    var gaps = links.length - 1;
+    if (gaps <= 0) return;
+
+    var gap = (avail - total) / gaps;
+    gap = Math.max(18, Math.min(48, gap));
+
+    if (total + gap * gaps > avail + 0.5){
+      gap = Math.max(0, (avail - total) / gaps);
+    }
+
+    wrap.style.setProperty('--legacy-gap', Math.floor(gap) + 'px');
+  }
+
+  window.addEventListener('load', fitLegacyGap);
+
+  var rt;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(fitLegacyGap, 120);
+  });
+  window.addEventListener('orientationchange', function(){
+    setTimeout(fitLegacyGap, 260);
+  });
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(fitLegacyGap).catch(function(){});
+  }
+  setTimeout(fitLegacyGap, 400);
+  setTimeout(fitLegacyGap, 1200);
 })();
 </script>
 
